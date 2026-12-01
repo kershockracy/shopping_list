@@ -1,5 +1,9 @@
 
 
+import 'package:flutter/material.dart';
+
+import '../models/category.dart';
+
 const categories = {
   Categories.vegetables: Category(
     'Vegetables',
