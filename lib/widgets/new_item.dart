@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shopping_list/data/categories.dart';
 import 'package:shopping_list/models/category.dart';
-import 'package:shopping_list/models/grocery_item.dart';
 import 'package:http/http.dart' as http;
 
 class NewItem extends StatefulWidget {
@@ -26,9 +25,9 @@ class _NewItemState extends State<NewItem> {
       _formKey.currentState!.save();
       print("Name: ${_enteredName}");
       print("Quantity: ${_enteredQuantity}");
-      print("Category: ${_selectedCategory}");
+      print("Category: ${_selectedCategory.title}");
       final url = Uri.https(
-        'grocery-list-fa26-default-rtdb.firebaseio.com',
+        'grocery-list-fa26-c5f17-default-rtdb.firebaseio.com',
         'shopping-list.json',
       );
       final response = await http.post(
