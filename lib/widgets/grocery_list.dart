@@ -19,6 +19,7 @@ class GroceryList extends StatefulWidget {
 }
 
 class _GroceryListState extends State<GroceryList> {
+  var _isLoading = true;
   List<GroceryItem> _groceryItems = [];
 
   @override
@@ -57,6 +58,7 @@ class _GroceryListState extends State<GroceryList> {
 
     setState(() {
       _groceryItems = loadedItems;
+      _isLoading = false;
     });
   }
 
@@ -84,6 +86,9 @@ class _GroceryListState extends State<GroceryList> {
     Widget content = const Center(
       child: Text("Please click the + to add your First Item!"),
     );
+    if (_isLoading) {
+      content = const Center(child: CircularProgressIndicator());
+    }
     if (_groceryItems.isNotEmpty) {
       content = ListView.builder(
         itemCount: _groceryItems.length,
