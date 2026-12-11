@@ -37,13 +37,13 @@ class _GroceryListState extends State<GroceryList> {
       'shopping-list.json',
     );
     final response = await http.get(url);
-      print(response.statusCode);
-      print(response.body);
+    print(response.statusCode);
+    print(response.body);
 
-      final contentType = response.headers['content-type'] ?? '';
+    final contentType = response.headers['content-type'] ?? '';
 
     if (response.statusCode >= 400 ||
-    !contentType.contains('application/json')) {
+        !contentType.contains('application/json')) {
       setState(() {
         _error = "Failed to fetch data. Try again later.";
         _isLoading = false;
@@ -52,6 +52,13 @@ class _GroceryListState extends State<GroceryList> {
     }
 
     print(response.body);
+    if (response.body == 'null') {
+      setState(() {
+        _groceryItems = [];
+        _isLoading = false;
+      });
+      return;
+    }
     final Map<String, dynamic> listData = json.decode(response.body);
     final List<GroceryItem> loadedItems = [];
 
@@ -91,10 +98,28 @@ class _GroceryListState extends State<GroceryList> {
     }
   }
 
-  void _removeItem(GroceryItem item) {
+  void _removeItem(GroceryItem item) async {
+    final index = _groceryItems.indexOf(item);
+
     setState(() {
       _groceryItems.remove(item);
     });
+
+    final url = Uri.https(
+      'grocery-list-fa26-c5f17-default-rtdb.firebaseio.com',
+      'shopping-list/${item.id}.json',
+    );
+
+    final response = await http.delete(url);
+
+    if (response.statusCode >= 400) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _groceryItems.insert(index, item);
+      });
+    }
   }
 
   @override
@@ -127,9 +152,7 @@ class _GroceryListState extends State<GroceryList> {
     }
 
     if (_error != null) {
-      content = Center(
-        child: Text(_error!),
-      );
+      content = Center(child: Text(_error!));
     }
     // TODO: implement build
     return Scaffold(
