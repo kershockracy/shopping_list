@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shopping_list/data/dummy_items.dart';
@@ -20,6 +22,7 @@ class GroceryList extends StatefulWidget {
 
 class _GroceryListState extends State<GroceryList> {
   var _isLoading = true;
+  String? _error;
   List<GroceryItem> _groceryItems = [];
 
   @override
@@ -34,6 +37,19 @@ class _GroceryListState extends State<GroceryList> {
       'shopping-list.json',
     );
     final response = await http.get(url);
+      print(response.statusCode);
+      print(response.body);
+
+      final contentType = response.headers['content-type'] ?? '';
+
+    if (response.statusCode >= 400 ||
+    !contentType.contains('application/json')) {
+      setState(() {
+        _error = "Failed to fetch data. Try again later.";
+        _isLoading = false;
+      });
+      return;
+    }
 
     print(response.body);
     final Map<String, dynamic> listData = json.decode(response.body);
@@ -107,6 +123,12 @@ class _GroceryListState extends State<GroceryList> {
             trailing: Text(_groceryItems[index].quantity.toString()),
           )),
         ),
+      );
+    }
+
+    if (_error != null) {
+      content = Center(
+        child: Text(_error!),
       );
     }
     // TODO: implement build
